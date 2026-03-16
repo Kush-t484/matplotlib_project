@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Advisory System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #1a202c;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #48bb78, #38b2ac, #4299e1);
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+            color: white;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { text-shadow: 2px 2px 20px rgba(255,255,255,0.3); }
+            to { text-shadow: 2px 2px 30px rgba(255,255,255,0.6); }
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-tab.active, .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+
+        .card h3 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 30px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: weatherFloat 10s ease-in-out infinite;
+        }
+
+        @keyframes weatherFloat {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .weather-main {
+            position: relative;
+            z-index: 1;
+        }
+
+        .weather-temp {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .weather-condition {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .weather-details {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.9rem;
+        }
+
+        .recommendations {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+        }
+
+        .crop-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        .crop-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .crop-card.high::before { background: #48bb78; }
+        .crop-card.medium::before { background: #ed8936; }
+        .crop-card.low::before { background: #f56565; }
+
+        .crop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .crop-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .crop-icon {
+            font-size: 1.8rem;
+        }
+
+        .suitability {
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .high { background: linear-gradient(135deg, #48bb78, #38a169); }
+        .medium { background: linear-gradient(135deg, #ed8936, #dd6b20); }
+        .low { background: linear-gradient(135deg, #f56565, #e53e3e); }
+
+        .crop-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #2d3748;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            position: relative;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+            color: #22543d;
+            border-left-color: #48bb78;
+        }
+
+        .alert.warning {
+            background: linear-gradient(135deg, #faf089, #f6e05e);
+            color: #744210;
+            border-left-color: #ed8936;
+        }
+
+        .alert.info {
+            background: linear-gradient(135deg, #bee3f8, #90cdf4);
+            color: #2a4365;
+            border-left-color: #4299e1;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .market-item {
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .market-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .market-crop {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .market-price {
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .market-trend {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .trend-up { color: #48bb78; }
+        .trend-down { color: #f56565; }
+        .trend-stable { color: #ed8936; }
+
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+
+        .progress-high { background: linear-gradient(90deg, #48bb78, #38a169); }
+        .progress-medium { background: linear-gradient(90deg, #ed8936, #dd6b20); }
+        .progress-low { background: linear-gradient(90deg, #f56565, #e53e3e); }
+
+        .crop-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .crop-card:nth-child(1) { animation-delay: 0.1s; }
+        .crop-card:nth-child(2) { animation-delay: 0.2s; }
+        .crop-card:nth-child(3) { animation-delay: 0.3s; }
+        .crop-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .crop-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .weather-details {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i> Smart Crop Advisory System</h1>
+            <p>Empowering Small and Marginal Farmers with AI-Driven Agricultural Insights</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">50K+</span>
+                    <span class="stat-label">Farmers Helped</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">95%</span>
+                    <span class="stat-label">Success Rate</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">25%</span>
+                    <span class="stat-label">Avg. Income Increase</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('recommendations')">
+                <i class="fas fa-chart-line"></i> Crop Advisory
+            </button>
+            <button class="nav-tab" onclick="switchTab('weather')">
+                <i class="fas fa-cloud-sun"></i> Weather
+            </button>
+            <button class="nav-tab" onclick="switchTab('market')">
+                <i class="fas fa-chart-bar"></i> Market
+            </button>
+            <button class="nav-tab" onclick="switchTab('tips')">
+                <i class="fas fa-lightbulb"></i> Tips
+            </button>
+        </div>
+
+        <div id="recommendations-tab" class="tab-content active">
+            <div class="main-content">
+                <div class="card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Farm Information</h3>
+                    <form id="farmForm">
+                        <div class="form-group">
+                            <label for="location"><i class="fas fa-location-dot"></i> Location (State, District)</label>
+                            <input type="text" id="location" placeholder="e.g., Maharashtra, Pune" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="soilType"><i class="fas fa-mountain"></i> Soil Type</label>
+                            <select id="soilType" required>
+                                <option value="">Select Soil Type</option>
+                                <option value="clay">Clay Soil</option>
+                                <option value="loamy">Loamy Soil</option>
+                                <option value="sandy">Sandy Soil</option>
+                                <option value="black">Black Cotton Soil</option>
+                                <option value="red">Red Soil</option>
+                                <option value="alluvial">Alluvial Soil</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="farmSize"><i class="fas fa-expand-arrows-alt"></i> Farm Size (acres)</label>
+                            <input type="number" id="farmSize" placeholder="e.g., 2.5" step="0.1" min="0.1" max="1000" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="budget"><i class="fas fa-wallet"></i> Budget Range</label>
+                            <select id="budget" required>
+                                <option value="">Select Budget Range</option>
+                                <option value="low">₹5,000 - ₹15,000 (Small Scale)</option>
+                                <option value="medium">₹15,000 - ₹50,000 (Medium Scale)</option>
+                                <option value="high">₹50,000+ (Large Scale)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="season"><i class="fas fa-calendar-alt"></i> Planting Season</label>
+                            <select id="season" required>
+                                <option value="">Select Season</option>
+                                <option value="kharif">Kharif (Monsoon) - Jun-Oct</option>
+                                <option value="rabi">Rabi (Winter) - Nov-Apr</option>
+                                <option value="summer">Summer - Mar-Jun</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="waterSource"><i class="fas fa-tint"></i> Water Source</label>
+                            <select id="waterSource">
+                                <option value="">Select Water Source</option>
+                                <option value="rainfall">Rainfall Dependent</option>
+                                <option value="borewell">Borewell/Tubewell</option>
+                                <option value="canal">Canal Irrigation</option>
+                                <option value="river">River/Stream</option>
+                                <option value="mixed">Multiple Sources</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn" id="submitBtn">
+                            <i class="fas fa-search"></i> Get Smart Recommendations
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-cloud-sun"></i> Current Weather</h3>
+                    <div id="weatherInfo">
+                        <div class="weather-card">
+                            <div class="weather-main">
+                                <div class="weather-temp" id="currentTemp">25°C</div>
+                                <div class="weather-condition" id="currentCondition">Partly Cloudy</div>
+                                <div class="weather-details">
+                                    <div><i class="fas fa-eye"></i> Humidity: <span id="humidity">65%</span></div>
+                                    <div><i class="fas fa-wind"></i> Wind: <span id="windSpeed">12 km/h</span></div>
+                                    <div><i class="fas fa-thermometer-half"></i> Feels like: <span id="feelsLike">28°C</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert success">
+                            <strong><i class="fas fa-check-circle"></i> Favorable Conditions!</strong><br>
+                            Current weather conditions are suitable for most farming activities.
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 25px;"><i class="fas fa-chart-line"></i> Market Trends</h3>
+                    <div class="market-grid" id="marketGrid">
+                        <div class="market-item">
+                            <div class="market-crop">Rice</div>
+                            <div class="market-price">₹2,250/quintal</div>
+                            <div class="market-trend trend-up"><i class="fas fa-arrow-up"></i> +5%</div>
+                        </div>
+                        <div class="market-item">
+                            <div class="market-crop">Wheat</div>
+                            <div class="market-price">₹2,150/quintal</div>
+                            <div class="market-trend trend-stable"><i class="fas fa-minus"></i> Stable</div>
+                        </div>
+                        <div class="market-item">
+                            <div class="market-crop">Cotton</div>
+                            <div class="market-price">₹6,000/quintal</div>
+                            <div class="market-trend trend-up"><i class="fas fa-arrow-up"></i> +8%</div>
+                        </div>
+                        <div class="market-item">
+                            <div class="market-crop">Soybean</div>
+                            <div class="market-price">₹4,350/quintal</div>
+                            <div class="market-trend trend-down"><i class="fas fa-arrow-down"></i> -3%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card recommendations" id="recommendations" style="display: none;">
+                <h3><i class="fas fa-seedling"></i> Personalized Crop Recommendations</h3>
+                <div id="recommendationsList"></div>
+            </div>
+        </div>
+
+        <div id="weather-tab" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-cloud-sun"></i> 7-Day Weather Forecast</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div class="weather-card" style="margin: 10px 0;">
+                        <div class="weather-main">
+                            <div style="font-size: 1rem; font-weight: bold;">Today</div>
+                            <div style="font-size: 2rem;">25°C</div>
+                            <div>Sunny</div>
+                        </div>
+                    </div>
+                    <div class="weather-card" style="margin: 10px 0;">
+                        <div class="weather-main">
+                            <div style="font-size: 1rem; font-weight: bold;">Tomorrow</div>
+                            <div style="font-size: 2rem;">27°C</div>
+                            <div>Cloudy</div>
+                        </div>
+                    </div>
+                    <div class="weather-card" style="margin: 10px 0;">
+                        <div class="weather-main">
+                            <div style="font-size: 1rem; font-weight: bold;">Day 3</div>
+                            <div style="font-size: 2rem;">23°C</div>
+                            <div>Rainy</div>
+                        </div>
+                    </div>
+                    <div class="weather-card" style="margin: 10px 0;">
+                        <div class="weather-main">
+                            <div style="font-size: 1rem; font-weight: bold;">Day 4</div>
+                            <div style="font-size: 2rem;">26°C</div>
+                            <div>Sunny</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert info">
+                    <strong><i class="fas fa-info-circle"></i> Weather Advisory:</strong><br>
+                    Light rainfall expected on Day 3. Consider postponing any spraying activities.
+                </div>
+            </div>
+        </div>
+
+        <div id="market-tab" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Current Market Prices</h3>
+                <div class="market-grid">
+                    <div class="market-item">
+                        <div class="market-crop">Rice (Paddy)</div>
+                        <div class="market-price">₹2,250/quintal</div>
+                        <div class="market-trend trend-up"><i class="fas fa-arrow-up"></i> +5% from last week</div>
+                    </div>
+                    <div class="market-item">
+                        <div class="market-crop">Wheat</div>
+                        <div class="market-price">₹2,150/quintal</div>
+                        <div class="market-trend trend-stable"><i class="fas fa-minus"></i> Stable</div>
+                    </div>
+                    <div class="market-item">
+                        <div class="market-crop">Cotton</div>
+                        <div class="market-price">₹6,000/quintal</div>
+                        <div class="market-trend trend-up"><i class="fas fa-arrow-up"></i> +8% from last week</div>
+                    </div>
+                    <div class="market-item">
+                        <div class="market-crop">Soybean</div>
+                        <div class="market-price">₹4,350/quintal</div>
+                        <div class="market-trend trend-down"><i class="fas fa-arrow-down"></i> -3% from last week</div>
+                    </div>
+                    <div class="market-item">
+                        <div class="market-crop">Maize</div>
+                        <div class="market-price">₹1,900/quintal</div>
+                        <div class="market-trend trend-up"><i class="fas fa-arrow-up"></i> +2% from last week</div>
+                    </div>
+                    <div class="market-item">
+                        <div class="market-crop">Sugarcane</div>
+                        <div class="market-price">₹325/quintal</div>
+                        <div class="market-trend trend-stable"><i class="fas fa-minus"></i> Stable</div>
+                    </div>
+                </div>
+                
+                <div class="alert success">
+                    <strong><i class="fas fa-chart-line"></i> Market Insight:</strong><br>
+                    Cotton prices are showing strong upward trend. Good time for cotton farmers to sell.
+                </div>
+            </div>
+        </div>
+
+        <div id="tips-tab" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-lightbulb"></i> Farming Tips & Best Practices</h3>
+                
+                <div class="alert info">
+                    <strong><i class="fas fa-seedling"></i> Soil Health:</strong><br>
+                    Regular soil testing every 2-3 years helps maintain optimal nutrient levels and pH balance.
+                </div>
+                
+                <div class="alert warning">
+                    <strong><i class="fas fa-bug"></i> Pest Management:</strong><br>
+                    Use integrated pest management (IPM) techniques to reduce chemical pesticide dependency.
+                </div>
+                
+                <div class="alert success">
+                    <strong><i class="fas fa-tint"></i> Water Conservation:</strong><br>
+                    Implement drip irrigation and mulching to conserve water and improve crop yield.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Complete crop database with all information
+        const cropDatabase = {
+            rice: {
+                name: "Rice (Paddy)",
+                icon: "🌾",
+                seasons: ["kharif"],
+                soils: ["clay", "loamy", "alluvial"],
+                waterReq: "High",
+                waterLevel: 90,
+                duration: "120-150 days",
+                investment: "₹15,000-25,000/acre",
+                yield: "40-60 quintals/acre",
+                marketPrice: "₹2,150-2,300/quintal",
+                profitability: 85,
+                difficulty: "Medium",
+                tips: "Ensure proper water management, use disease-resistant varieties, and maintain 2-5cm water level",
+                diseases: ["Blast", "Brown spot", "Sheath blight"],
+                bestStates: ["West Bengal", "Uttar Pradesh", "Punjab", "Andhra Pradesh"]
+            },
+            wheat: {
+                name: "Wheat",
+                icon: "🌾",
+                seasons: ["rabi"],
+                soils: ["loamy", "clay", "alluvial"],
+                waterReq: "Medium",
+                waterLevel: 60,
+                duration: "120-140 days",
+                investment: "₹12,000-18,000/acre",
+                yield: "35-45 quintals/acre",
+                marketPrice: "₹2,050-2,180/quintal",
+                profitability: 75,
+                difficulty: "Easy",
+                tips: "Plant after monsoon, requires well-drained soil and timely irrigation",
+                diseases: ["Rust", "Smut", "Bunt"],
+                bestStates: ["Punjab", "Haryana", "Uttar Pradesh", "Madhya Pradesh"]
+            },
+            cotton: {
+                name: "Cotton",
+                icon: "🌿",
+                seasons: ["kharif"],
+                soils: ["black", "red", "alluvial"],
+                waterReq: "Medium",
+                waterLevel: 70,
+                duration: "180-200 days",
+                investment: "₹20,000-35,000/acre",
+                yield: "15-25 quintals/acre",
+                marketPrice: "₹5,800-6,200/quintal",
+                profitability: 80,
+                difficulty: "Hard",
+                tips: "Requires warm climate, careful pest management, especially bollworm control",
+                diseases: ["Bollworm", "Aphids", "Whitefly"],
+                bestStates: ["Gujarat", "Maharashtra", "Telangana", "Karnataka"]
+            },
+            sugarcane: {
+                name: "Sugarcane",
+                icon: "🎋",
+                seasons: ["kharif", "summer"],
+                soils: ["loamy", "clay", "alluvial"],
+                waterReq: "High",
+                waterLevel: 95,
+                duration: "365 days",
+                investment: "₹35,000-50,000/acre",
+                yield: "300-500 quintals/acre",
+                marketPrice: "₹300-350/quintal",
+                profitability: 70,
+                difficulty: "Hard",
+                tips: "Long duration crop, ensure continuous water supply and proper spacing",
+                diseases: ["Red rot", "Smut", "Wilt"],
+                bestStates: ["Uttar Pradesh", "Maharashtra", "Karnataka", "Tamil Nadu"]
+            },
+            maize: {
+                name: "Maize/Corn",
+                icon: "🌽",
+                seasons: ["kharif", "rabi"],
+                soils: ["loamy", "sandy", "red"],
+                waterReq: "Medium",
+                waterLevel: 55,
+                duration: "90-120 days",
+                investment: "₹10,000-15,000/acre",
+                yield: "25-40 quintals/acre",
+                marketPrice: "₹1,800-2,000/quintal",
+                profitability: 65,
+                difficulty: "Easy",
+                tips: "Fast growing crop, good for rotation, requires balanced nutrition",
+                diseases: ["Borer", "Rust", "Blight"],
+                bestStates: ["Andhra Pradesh", "Karnataka", "Tamil Nadu", "Bihar"]
+            },
+            soybean: {
+                name: "Soybean",
+                icon: "🫘",
+                seasons: ["kharif"],
+                soils: ["black", "red", "loamy"],
+                waterReq: "Medium",
+                waterLevel: 65,
+                duration: "90-120 days",
+                investment: "₹8,000-12,000/acre",
+                yield: "15-25 quintals/acre",
+                marketPrice: "₹4,200-4,500/quintal",
+                profitability: 78,
+                difficulty: "Medium",
+                tips: "Nitrogen-fixing crop, improves soil health, good rotation crop",
+                diseases: ["Pod borer", "Rust", "Mosaic"],
+                bestStates: ["Madhya Pradesh", "Maharashtra", "Rajasthan", "Karnataka"]
+            },
+            pulses: {
+                name: "Pulses (Dal)",
+                icon: "🫛",
+                seasons: ["rabi", "kharif"],
+                soils: ["loamy", "sandy", "red"],
+                waterReq: "Low",
+                waterLevel: 40,
+                duration: "90-120 days",
+                investment: "₹6,000-10,000/acre",
+                yield: "8-15 quintals/acre",
+                marketPrice: "₹5,000-7,000/quintal",
+                profitability: 88,
+                difficulty: "Easy",
+                tips: "Requires minimal water, improves soil nitrogen, good for crop rotation",
+                diseases: ["Pod borer", "Wilt", "Rust"],
+                bestStates: ["Madhya Pradesh", "Uttar Pradesh", "Maharashtra", "Rajasthan"]
+            }
+        };
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Form submission and recommendation generation
+        document.addEventListener('DOMContentLoaded', function() {
+            const farmForm = document.getElementById('farmForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const recommendations = document.getElementById('recommendations');
+            const recommendationsList = document.getElementById('recommendationsList');
+
+            // Create animated particles
+            createParticles();
+
+            farmForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = {
+                    location: document.getElementById('location').value,
+                    soilType: document.getElementById('soilType').value,
+                    farmSize: parseFloat(document.getElementById('farmSize').value),
+                    budget: document.getElementById('budget').value,
+                    season: document.getElementById('season').value,
+                    waterSource: document.getElementById('waterSource').value
+                };
+
+                // Validate form
+                if (!formData.location || !formData.soilType || !formData.farmSize || !formData.budget || !formData.season) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+
+                // Show loading
+                submitBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+                submitBtn.disabled = true;
+
+                // Simulate API call delay
+                setTimeout(() => {
+                    generateRecommendations(formData);
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Get New Recommendations';
+                    submitBtn.disabled = false;
+                }, 2000);
+            });
+        });
+
+        function generateRecommendations(formData) {
+            const suitableCrops = findSuitableCrops(formData);
+            const recommendations = document.getElementById('recommendations');
+            const recommendationsList = document.getElementById('recommendationsList');
+
+            // Clear previous recommendations
+            recommendationsList.innerHTML = '';
+
+            if (suitableCrops.length === 0) {
+                recommendationsList.innerHTML = '<div class="alert warning"><strong>No suitable crops found</strong><br>Please adjust your criteria and try again.</div>';
+            } else {
+                suitableCrops.forEach((crop, index) => {
+                    const cropCard = createCropCard(crop, formData);
+                    recommendationsList.appendChild(cropCard);
+                });
+            }
+
+            // Show recommendations
+            recommendations.style.display = 'block';
+            recommendations.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function findSuitableCrops(formData) {
+            const suitable = [];
+
+            Object.keys(cropDatabase).forEach(cropKey => {
+                const crop = cropDatabase[cropKey];
+                let score = 0;
+                let maxScore = 0;
+
+                // Check season compatibility
+                maxScore += 30;
+                if (crop.seasons.includes(formData.season)) {
+                    score += 30;
+                }
+
+                // Check soil compatibility
+                maxScore += 25;
+                if (crop.soils.includes(formData.soilType)) {
+                    score += 25;
+                }
+
+                // Check budget compatibility
+                maxScore += 20;
+                const investmentAmount = parseInt(crop.investment.match(/\d+/)[0]) * 1000;
+                if (formData.budget === 'low' && investmentAmount <= 15000) score += 20;
+                else if (formData.budget === 'medium' && investmentAmount <= 50000) score += 20;
+                else if (formData.budget === 'high') score += 20;
+
+                // Check water source compatibility
+                maxScore += 15;
+                if (crop.waterReq === 'Low' || formData.waterSource === 'mixed' || formData.waterSource === 'borewell' || formData.waterSource === 'canal') {
+                    score += 15;
+                } else if (crop.waterReq === 'Medium' && formData.waterSource !== 'rainfall') {
+                    score += 10;
+                } else if (crop.waterReq === 'High' && (formData.waterSource === 'canal' || formData.waterSource === 'river')) {
+                    score += 15;
+                }
+
+                // Farm size consideration
+                maxScore += 10;
+                if (formData.farmSize >= 1) {
+                    score += 10;
+                }
+
+                const percentage = Math.round((score / maxScore) * 100);
+
+                if (percentage >= 40) { // Minimum threshold
+                    suitable.push({
+                        ...crop,
+                        key: cropKey,
+                        suitabilityScore: percentage,
+                        suitabilityLevel: percentage >= 80 ? 'high' : percentage >= 60 ? 'medium' : 'low'
+                    });
+                }
+            });
+
+            // Sort by suitability score
+            return suitable.sort((a, b) => b.suitabilityScore - a.suitabilityScore);
+        }
+
+        function createCropCard(crop, formData) {
+            const card = document.createElement('div');
+            card.className = `crop-card ${crop.suitabilityLevel}`;
+
+            const suitabilityText = {
+                'high': 'Highly Suitable',
+                'medium': 'Moderately Suitable',
+                'low': 'Suitable with Care'
+            };
+
+            const totalInvestment = calculateTotalInvestment(crop, formData.farmSize);
+            const expectedRevenue = calculateExpectedRevenue(crop, formData.farmSize);
+            const profit = expectedRevenue - totalInvestment;
+
+            card.innerHTML = `
+                <div class="crop-header">
+                    <div class="crop-name">
+                        <span class="crop-icon">${crop.icon}</span>
+                        ${crop.name}
+                    </div>
+                    <div class="suitability ${crop.suitabilityLevel}">
+                        ${suitabilityText[crop.suitabilityLevel]}
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar progress-${crop.suitabilityLevel}" style="width: ${crop.suitabilityScore}%"></div>
+                </div>
+                <p style="text-align: center; margin: 10px 0; font-weight: 600; color: #4a5568;">
+                    Suitability Score: ${crop.suitabilityScore}%
+                </p>
+
+                <div class="crop-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">${crop.duration}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Investment/Acre</div>
+                        <div class="detail-value">${crop.investment}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Expected Yield</div>
+                        <div class="detail-value">${crop.yield}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Market Price</div>
+                        <div class="detail-value">${crop.marketPrice}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Water Requirement</div>
+                        <div class="detail-value">${crop.waterReq}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Difficulty Level</div>
+                        <div class="detail-value">${crop.difficulty}</div>
+                    </div>
+                </div>
+
+                <div class="alert info" style="margin-top: 20px;">
+                    <strong><i class="fas fa-calculator"></i> Financial Projection for ${formData.farmSize} acres:</strong><br>
+                    Total Investment: <strong>₹${totalInvestment.toLocaleString()}</strong><br>
+                    Expected Revenue: <strong>₹${expectedRevenue.toLocaleString()}</strong><br>
+                    Estimated Profit: <strong style="color: ${profit > 0 ? '#48bb78' : '#f56565'}">₹${profit.toLocaleString()}</strong>
+                </div>
+
+                <div class="alert ${crop.suitabilityLevel === 'high' ? 'success' : crop.suitabilityLevel === 'medium' ? 'warning' : 'info'}">
+                    <strong><i class="fas fa-lightbulb"></i> Expert Tip:</strong><br>
+                    ${crop.tips}
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <strong><i class="fas fa-bug"></i> Common Issues:</strong> ${crop.diseases.join(', ')}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function calculateTotalInvestment(crop, farmSize) {
+            const perAcreInvestment = parseInt(crop.investment.match(/\d+/)[0]) * 1000;
+            return Math.round(perAcreInvestment * farmSize);
+        }
+
+        function calculateExpectedRevenue(crop, farmSize) {
+            const yieldRange = crop.yield.match(/\d+/g);
+            const avgYield = (parseInt(yieldRange[0]) + parseInt(yieldRange[1])) / 2;
+            const priceRange = crop.marketPrice.match(/\d+/g);
+            const avgPrice = (parseInt(priceRange[0]) + parseInt(priceRange[1])) / 2;
+            return Math.round(avgYield * avgPrice * farmSize);
+        }
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 6) + 's';
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+    </script>
+</body>
+</html>

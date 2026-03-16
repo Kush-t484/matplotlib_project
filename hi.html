@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Advisory System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fee7;
+            color: #1e40af;
+        }
+        .container {
+            max-width: 800px;
+        }
+        .card {
+            background-color: #dbeafe;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        .btn {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-6 flex flex-col items-center space-y-8">
+
+        <!-- Header -->
+        <header class="text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-blue-900 mb-2">Smart Crop Advisory System</h1>
+            <p class="text-blue-800 text-lg sm:text-xl">Your guide to sustainable farming and better yields.</p>
+            <div id="user-info" class="text-sm mt-2 text-blue-600"></div>
+        </header>
+        
+        <!-- Advisory Form Card -->
+        <div class="card w-full">
+            <h2 class="text-2xl font-bold mb-4 text-center text-blue-900">Get a Crop Recommendation</h2>
+
+            <!-- Input Fields -->
+            <div class="space-y-4">
+                <div>
+                    <label for="soil-type" class="block text-sm font-medium text-blue-900 mb-1">Select Soil Type:</label>
+                    <select id="soil-type" class="w-full p-2 border border-blue-300 rounded-md focus:outline-none focus:ring focus:ring-blue-500">
+                        <option value="black">Black Soil</option>
+                        <option value="alluvial">Alluvial Soil</option>
+                        <option value="sandy">Sandy Soil</option>
+                        <option value="red">Red Soil</option>
+                        <option value="loamy">Loamy Soil</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="water-availability" class="block text-sm font-medium text-blue-900 mb-1">Water Availability:</label>
+                    <select id="water-availability" class="w-full p-2 border border-blue-300 rounded-md focus:outline-none focus:ring focus:ring-blue-500">
+                        <option value="high">High (Irrigated)</option>
+                        <option value="medium">Medium (Moderate Rain)</option>
+                        <option value="low">Low (Rainfed)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="region" class="block text-sm font-medium text-blue-900 mb-1">Select Region/State:</label>
+                    <select id="region" class="w-full p-2 border border-blue-300 rounded-md focus:outline-none focus:ring focus:ring-blue-500">
+                        <option value="maharashtra">Maharashtra</option>
+                        <option value="punjab">Punjab</option>
+                        <option value="west_bengal">West Bengal</option>
+                        <option value="karnataka">Karnataka</option>
+                        <option value="rajasthan">Rajasthan</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Recommendation Button -->
+            <button id="recommend-btn" class="btn w-full mt-6">Get Crop Recommendation</button>
+        </div>
+
+        <!-- Recommendation Results Section -->
+        <div id="results-section" class="card w-full hidden">
+            <h2 class="text-2xl font-bold text-center mb-4 text-blue-900">Recommended Crop</h2>
+            <div id="recommendation-result" class="text-center">
+                <p class="text-xl font-semibold text-blue-700">Recommended Crop:</p>
+                <p id="crop-name" class="text-4xl font-extrabold text-green-700 mt-2">Paddy (Rice)</p>
+            </div>
+
+            <!-- Detailed Advice Button -->
+            <button id="generate-advice-btn" class="btn w-full mt-6">Generate Detailed Advice</button>
+            <div id="loading-spinner" class="mt-4 flex justify-center hidden">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Advice Display -->
+            <div id="advice-section" class="mt-6 p-4 bg-white rounded-md hidden">
+                <h3 class="text-xl font-bold text-blue-900 mb-2">Detailed Cultivation Guide:</h3>
+                <p id="detailed-advice" class="text-gray-700 text-base leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- Modals for messages -->
+        <div id="message-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
+                <p id="modal-message" class="text-lg font-semibold text-gray-800 mb-4"></p>
+                <button onclick="document.getElementById('message-modal').classList.add('hidden')" class="btn">OK</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Firebase Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase log level for debugging
+        setLogLevel('debug');
+
+        // Global variables for Firebase
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof _firebase_config !== 'undefined' ? JSON.parse(_firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+        let app;
+        let db;
+        let auth;
+        let userId = null;
+        const appNamespace = "sih-crop-advisory";
+
+        // DOM elements
+        const recommendBtn = document.getElementById('recommend-btn');
+        const resultsSection = document.getElementById('results-section');
+        const cropNameElem = document.getElementById('crop-name');
+        const generateAdviceBtn = document.getElementById('generate-advice-btn');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const adviceSection = document.getElementById('advice-section');
+        const detailedAdviceElem = document.getElementById('detailed-advice');
+        const modalMessageElem = document.getElementById('modal-message');
+        const messageModal = document.getElementById('message-modal');
+        const userInfoElem = document.getElementById('user-info');
+
+        // Data for crop recommendations
+        const cropData = {
+            'maharashtra': {
+                'black': {
+                    'high': 'Sugarcane',
+                    'medium': 'Cotton',
+                    'low': 'Jowar (Sorghum)'
+                },
+                'alluvial': {
+                    'high': 'Rice',
+                    'medium': 'Wheat',
+                    'low': 'Maize'
+                },
+                'sandy': {
+                    'high': 'Groundnut',
+                    'medium': 'Bajra (Millet)',
+                    'low': 'Bajra (Millet)'
+                },
+                'red': {
+                    'high': 'Ragi (Finger Millet)',
+                    'medium': 'Turmeric',
+                    'low': 'Groundnut'
+                },
+                'loamy': {
+                    'high': 'Grapes',
+                    'medium': 'Soybean',
+                    'low': 'Onion'
+                }
+            },
+            'punjab': {
+                'black': {
+                    'high': 'Wheat',
+                    'medium': 'Maize',
+                    'low': 'Cotton'
+                },
+                'alluvial': {
+                    'high': 'Wheat',
+                    'medium': 'Wheat',
+                    'low': 'Bajra (Millet)'
+                },
+                'sandy': {
+                    'high': 'Potato',
+                    'medium': 'Maize',
+                    'low': 'Bajra (Millet)'
+                },
+                'red': {
+                    'high': 'Wheat',
+                    'medium': 'Maize',
+                    'low': 'Bajra (Millet)'
+                },
+                'loamy': {
+                    'high': 'Wheat',
+                    'medium': 'Maize',
+                    'low': 'Bajra (Millet)'
+                }
+            },
+            'west_bengal': {
+                'black': {
+                    'high': 'Rice',
+                    'medium': 'Jute',
+                    'low': 'Pulses'
+                },
+                'alluvial': {
+                    'high': 'Rice',
+                    'medium': 'Jute',
+                    'low': 'Pulses'
+                },
+                'sandy': {
+                    'high': 'Rice',
+                    'medium': 'Vegetables',
+                    'low': 'Pulses'
+                },
+                'red': {
+                    'high': 'Rice',
+                    'medium': 'Jute',
+                    'low': 'Pulses'
+                },
+                'loamy': {
+                    'high': 'Rice',
+                    'medium': 'Jute',
+                    'low': 'Pulses'
+                }
+            },
+            'karnataka': {
+                'black': {
+                    'high': 'Cotton',
+                    'medium': 'Jowar (Sorghum)',
+                    'low': 'Jowar (Sorghum)'
+                },
+                'alluvial': {
+                    'high': 'Rice',
+                    'medium': 'Ragi (Finger Millet)',
+                    'low': 'Ragi (Finger Millet)'
+                },
+                'sandy': {
+                    'high': 'Groundnut',
+                    'medium': 'Bajra (Millet)',
+                    'low': 'Bajra (Millet)'
+                },
+                'red': {
+                    'high': 'Arecanut',
+                    'medium': 'Pulses',
+                    'low': 'Pulses'
+                },
+                'loamy': {
+                    'high': 'Coffee',
+                    'medium': 'Pepper',
+                    'low': 'Pulses'
+                }
+            },
+            'rajasthan': {
+                'black': {
+                    'high': 'Cotton',
+                    'medium': 'Bajra (Millet)',
+                    'low': 'Bajra (Millet)'
+                },
+                'alluvial': {
+                    'high': 'Wheat',
+                    'medium': 'Barley',
+                    'low': 'Barley'
+                },
+                'sandy': {
+                    'high': 'Bajra (Millet)',
+                    'medium': 'Bajra (Millet)',
+                    'low': 'Bajra (Millet)'
+                },
+                'red': {
+                    'high': 'Maize',
+                    'medium': 'Maize',
+                    'low': 'Pulses'
+                },
+                'loamy': {
+                    'high': 'Wheat',
+                    'medium': 'Maize',
+                    'low': 'Maize'
+                }
+            }
+        };
+
+        // Simulated LLM-generated advice based on crop
+        const detailedAdviceData = {
+            'Sugarcane': `
+                <p class="mb-2">Sugarcane is a water-intensive crop best suited for areas with high water availability and fertile black soil. It is a long-duration crop that requires careful management.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Deep ploughing followed by harrowing to achieve a fine tilth.</li>
+                    <li><span class="font-medium">Planting:</span> Use setts (pieces of sugarcane stalk with buds) and plant them in furrows.</li>
+                    <li><span class="font-medium">Irrigation:</span> Frequent irrigation is critical, especially during the growth stages. Drip irrigation is highly recommended to conserve water.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply a balanced mix of nitrogen, phosphorus, and potassium (NPK). A common practice is to apply nitrogen in split doses.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Watch out for pests like sugarcane borer and diseases like red rot. Use integrated pest management (IPM) techniques.</li>
+                </ul>
+            `,
+            'Cotton': `
+                <p class="mb-2">Cotton thrives in black, well-drained soils and requires moderate water, making it a viable option for rainfed areas in some regions. It is a major cash crop.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Plough the land to create a loose and porous seedbed.</li>
+                    <li><span class="font-medium">Planting:</span> Use high-quality seeds. The planting distance is crucial for proper growth.</li>
+                    <li><span class="font-medium">Irrigation:</span> Water is critical during the flowering and boll formation stages. Avoid waterlogging.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply fertilizers as per soil test recommendations. Nitrogen is particularly important.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Bollworms are the major pest. Regular scouting and timely insecticide application are necessary.</li>
+                </ul>
+            `,
+            'Jowar (Sorghum)': `
+                <p class="mb-2">Jowar is a hardy millet well-suited for low-water, semi-arid regions. It is a food and fodder crop that can withstand drought conditions.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a well-prepared seedbed. Early monsoon rains can be used for sowing.</li>
+                    <li><span class="font-medium">Planting:</span> Sow seeds at a depth of 3-4 cm.</li>
+                    <li><span class="font-medium">Irrigation:</span> Usually grown as a rainfed crop, but one or two irrigations can significantly boost yield.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply a basal dose of NPK. Urea can be applied in two split doses.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Watch out for shoot fly and stem borer. Seed treatment is recommended.</li>
+                </ul>
+            `,
+            'Wheat': `
+                <p class="mb-2">Wheat is a major Rabi crop, ideal for cool climates and well-irrigated alluvial soils. It is a staple food in many parts of the world.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Fine, firm, and moist seedbed is essential.</li>
+                    <li><span class="font-medium">Planting:</span> Sowing should be done in a timely manner. Late sowing reduces yields.</li>
+                    <li><span class="font-medium">Irrigation:</span> 4-6 irrigations are typically needed. The 'critical' stages are crown root initiation, jointing, flowering, and milk stages.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply NPK based on soil testing. Nitrogen is crucial for tillering and grain development.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Rust, loose smut, and aphids are common. Use resistant varieties and timely fungicide application.</li>
+                </ul>
+            `,
+            'Rice': `
+                <p class="mb-2">Rice is a Kharif crop that requires a lot of water and thrives in alluvial soil. It is a staple food and a cornerstone of Indian agriculture.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Land should be puddled or wet ploughed to create a soft, muddy seedbed.</li>
+                    <li><span class="font-medium">Planting:</span> Seedlings are transplanted from nurseries to the main field.</li>
+                    <li><span class="font-medium">Irrigation:</span> Fields should be kept flooded with a few inches of water, especially during key growth stages.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply nitrogen, phosphorus, and potassium. Nitrogen application should be done in split doses.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Common pests include stem borers and leafhoppers. Diseases like blast and bacterial blight can be managed with fungicides.</li>
+                </ul>
+            `,
+            'Maize': `
+                <p class="mb-2">Maize is a versatile crop that can grow in a variety of soil types and requires moderate water. It's used for food, animal feed, and industrial products.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Prepare a good seedbed with 2-3 ploughings.</li>
+                    <li><span class="font-medium">Planting:</span> Sow seeds at a depth of 3-5 cm. Follow proper spacing.</li>
+                    <li><span class="font-medium">Irrigation:</span> Critical stages for irrigation are silking and tasseling.</li>
+                    <li><span class="font-medium">Fertilization:</span> A high nitrogen requirement, followed by phosphorus and potassium.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Control weeds early. Watch for fall armyworm and maize borer.</li>
+                </ul>
+            `,
+            'Groundnut': `
+                <p class="mb-2">Groundnut is an important oilseed crop that does well in sandy and loamy soils. It is mostly grown as a rainfed crop.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a loose and well-aerated soil for proper pod development.</li>
+                    <li><span class="font-medium">Planting:</span> Use treated seeds to protect against soil-borne diseases.</li>
+                    <li><span class="font-medium">Irrigation:</span> The 'peg' formation stage is critical for irrigation.</li>
+                    <li><span class="font-medium">Fertilization:</span> Calcium is very important for pod filling. Apply gypsum at the flowering stage.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Aphids and leaf spots are common. Regular field monitoring is essential.</li>
+                </ul>
+            `,
+            'Bajra (Millet)': `
+                <p class="mb-2">Bajra is a climate-resilient crop, thriving in low-water conditions and poor soils. It is a staple food for many in arid and semi-arid regions.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Land should be prepared well before the monsoon.</li>
+                    <li><span class="font-medium">Planting:</span> Sowing is done with the onset of the monsoon.</li>
+                    <li><span class="font-medium">Irrigation:</span> Bajra is mostly rainfed and drought tolerant.</li>
+                    <li><span class="font-medium">Fertilization:</span> Requires less fertilizer compared to other cereals. Apply a basal dose of NPK.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Downy mildew is a common disease. Use resistant varieties.</li>
+                </ul>
+            `,
+            'Ragi (Finger Millet)': `
+                <p class="mb-2">Ragi is a highly nutritious millet that can be grown in a variety of soils and is tolerant to drought. It is a valuable crop for food security.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Prepare a fine seedbed.</li>
+                    <li><span class="font-medium">Planting:</span> Can be sown directly or transplanted from a nursery.</li>
+                    <li><span class="font-medium">Irrigation:</span> Primarily a rainfed crop, but irrigation can boost yield.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply farmyard manure and balanced NPK.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Watch out for blast disease and insect pests like stem borers.</li>
+                </ul>
+            `,
+            'Turmeric': `
+                <p class="mb-2">Turmeric is a spice crop that requires loamy soil and a moderate climate. It has a long growing period and requires careful management.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires deep ploughing and a fine tilth.</li>
+                    <li><span class="font-medium">Planting:</span> Plant rhizomes or fingers.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires frequent irrigation, especially during the growth phase.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply a combination of organic manure and chemical fertilizers.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Rhizome rot is a major issue. Ensure good drainage.</li>
+                </ul>
+            `,
+            'Grapes': `
+                <p class="mb-2">Grapes require deep, fertile loamy soils and are a high-value crop. They require significant investment in irrigation and management.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires deep ploughing and trenching.</li>
+                    <li><span class="font-medium">Planting:</span> Use rooted cuttings or grafts.</li>
+                    <li><span class="font-medium">Irrigation:</span> Drip irrigation is highly recommended for efficient water use.</li>
+                    <li><span class="font-medium">Fertilization:</span> Regular application of NPK and micronutrients is necessary.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Powdery mildew and downy mildew are major diseases. Use fungicides and good cultural practices.</li>
+                </ul>
+            `,
+            'Soybean': `
+                <p class="mb-2">Soybean is an important oilseed and pulse crop that thrives in loamy soils. It's a leguminous crop that enriches the soil with nitrogen.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Prepare a fine seedbed.</li>
+                    <li><span class="font-medium">Planting:</span> Sowing is done with the onset of monsoon.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires moderate water. Critical stages are flowering and pod development.</li>
+                    <li><span class="font-medium">Fertilization:</span> Less nitrogen fertilizer is required due to its nitrogen-fixing ability.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Girdle beetles and stem borers are common pests.</li>
+                </ul>
+            `,
+            'Onion': `
+                <p class="mb-2">Onion is a bulb crop that grows well in loamy soils. It's a high-demand vegetable with good market value.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a well-drained, fertile soil.</li>
+                    <li><span class="font-medium">Planting:</span> Use onion sets or seedlings.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires frequent but light irrigation. Avoid waterlogging.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply balanced NPK.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Thrips and downy mildew are common.</li>
+                </ul>
+            `,
+            'Barley': `
+                <p class="mb-2">Barley is a hardy cereal crop that can grow in a variety of conditions, including those with limited water. It is used for food and brewing.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Prepare a seedbed with good moisture retention.</li>
+                    <li><span class="font-medium">Planting:</span> Sowing is done in rows.</li>
+                    <li><span class="font-medium">Irrigation:</span> It's a drought-tolerant crop, but one or two irrigations can increase yields.</li>
+                    <li><span class="font-medium">Fertilization:</span> Requires moderate amounts of NPK.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Watch for rust and powdery mildew.</li>
+                </ul>
+            `,
+            'Pulses': `
+                <p class="mb-2">Pulses (like Moong, Urad, etc.) are important for nutritional security and soil health. They are leguminous and fix atmospheric nitrogen.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a well-drained, fine-tilth soil.</li>
+                    <li><span class="font-medium">Planting:</span> Sowing is done with the first monsoon showers.</li>
+                    <li><span class="font-medium">Irrigation:</span> Most pulses are grown as rainfed crops.</li>
+                    <li><span class="font-medium">Fertilization:</span> Requires less nitrogen fertilizer. Apply phosphorus and potassium.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Pod borer is a major pest. Field sanitation and timely spraying are essential.</li>
+                </ul>
+            `,
+            'Jute': `
+                <p class="mb-2">Jute is a fiber crop that thrives in tropical climates with high rainfall and alluvial soil. It is a major cash crop for many farmers in West Bengal.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a fine and loose seedbed.</li>
+                    <li><span class="font-medium">Planting:</span> Seeds are broadcasted or sown in rows.</li>
+                    <li><span class="font-medium">Irrigation:</span> Jute requires a lot of water. It's often grown in low-lying areas that get flooded.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply NPK and farmyard manure.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Stem weevil and jute hairy caterpillar are common pests.</li>
+                </ul>
+            `,
+            'Arecanut': `
+                <p class="mb-2">Arecanut is a perennial palm tree grown for its nut. It requires tropical climates and well-drained red laterite soils.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires deep ploughing and pit digging for planting.</li>
+                    <li><span class="font-medium">Planting:</span> Plant seedlings in well-spaced pits.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires frequent and uniform irrigation.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply organic manure and balanced chemical fertilizers.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Bud rot is a major disease. Ensure good drainage.</li>
+                </ul>
+            `,
+            'Coffee': `
+                <p class="mb-2">Coffee requires loamy, fertile soil and a tropical climate. It is a high-value crop, often grown in hilly regions.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires terracing and pit digging.</li>
+                    <li><span class="font-medium">Planting:</span> Use coffee seedlings. Provide shade to young plants.</li>
+                    <li><span class="font-medium">Irrigation:</span> Drip irrigation is highly effective.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply organic manure and a balanced fertilizer.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> White stem borer and coffee berry borer are common pests.</li>
+                </ul>
+            `,
+            'Pepper': `
+                <p class="mb-2">Pepper is a perennial vine that thrives in loamy soils and hot, humid climates. It's a high-value spice crop.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Prepare a good seedbed and provide support for the vines to climb.</li>
+                    <li><span class="font-medium">Planting:</span> Use rooted cuttings.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires consistent moisture, especially during the dry season.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply organic manure and balanced fertilizers.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Quick wilt is a major disease. Ensure good drainage.</li>
+                </ul>
+            `,
+            'Vegetables': `
+                <p class="mb-2">A wide variety of vegetables can be grown in West Bengal's sandy soils with proper irrigation. This provides a quick source of income for farmers.</p>
+                <h4 class="font-semibold mt-4 mb-2">Key Practices:</h4>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><span class="font-medium">Soil Preparation:</span> Requires a fine tilth and addition of organic manure.</li>
+                    <li><span class="font-medium">Planting:</span> Use seeds or seedlings depending on the vegetable type.</li>
+                    <li><span class="font-medium">Irrigation:</span> Requires regular and timely irrigation. Drip irrigation is a good choice.</li>
+                    <li><span class="font-medium">Fertilization:</span> Apply balanced NPK and micronutrients as needed.</li>
+                    <li><span class="font-medium">Pest & Disease Management:</span> Be proactive with pest management, as vegetables are susceptible to many pests and diseases.</li>
+                </ul>
+            `
+        };
+
+        // Firebase Initialization and Authentication
+        window.onload = async () => {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        console.log('Signed in with custom token.');
+                    } else {
+                        await signInAnonymously(auth);
+                        console.log('Signed in anonymously.');
+                    }
+
+                    auth.onAuthStateChanged(async (user) => {
+                        if (user) {
+                            userId = user.uid;
+                            userInfoElem.textContent = User ID: ${userId};
+                            
+                            // Save user's initial details (demonstration)
+                            const userDocRef = doc(db, artifacts/${appId}/users/${userId}/data/${appNamespace}-user-profile);
+                            try {
+                                const userDoc = await getDoc(userDocRef);
+                                if (!userDoc.exists()) {
+                                    await setDoc(userDocRef, {
+                                        lastLogin: new Date().toISOString(),
+                                        message: "User profile created successfully.",
+                                    });
+                                    console.log("User profile created in Firestore.");
+                                } else {
+                                    await setDoc(userDocRef, {
+                                        lastLogin: new Date().toISOString(),
+                                    }, { merge: true });
+                                    console.log("User profile updated in Firestore.");
+                                }
+                            } catch (error) {
+                                console.error("Error managing user profile in Firestore:", error);
+                            }
+                        } else {
+                            userId = null;
+                            userInfoElem.textContent = 'Not authenticated';
+                            console.log('User is signed out.');
+                        }
+                    });
+                } else {
+                    console.error("Firebase config is missing. Please check the environment variables.");
+                }
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+            }
+        };
+
+        // Function to show a modal message
+        const showMessage = (message) => {
+            modalMessageElem.textContent = message;
+            messageModal.classList.remove('hidden');
+        };
+
+        // Get crop recommendation based on inputs
+        const getRecommendation = () => {
+            const soilType = document.getElementById('soil-type').value;
+            const waterAvailability = document.getElementById('water-availability').value;
+            const region = document.getElementById('region').value;
+
+            if (cropData[region] && cropData[region][soilType] && cropData[region][soilType][waterAvailability]) {
+                return cropData[region][soilType][waterAvailability];
+            }
+            return null;
+        };
+
+        // Event listener for the recommendation button
+        recommendBtn.addEventListener('click', () => {
+            const recommendedCrop = getRecommendation();
+            if (recommendedCrop) {
+                cropNameElem.textContent = recommendedCrop;
+                resultsSection.classList.remove('hidden');
+                adviceSection.classList.add('hidden'); // Hide previous advice
+            } else {
+                showMessage("Sorry, no recommendation available for these parameters. Please try different options.");
+            }
+        });
+
+        // Event listener for the "Generate Detailed Advice" button
+        generateAdviceBtn.addEventListener('click', async () => {
+            const currentCrop = cropNameElem.textContent;
+            loadingSpinner.classList.remove('hidden');
+            generateAdviceBtn.disabled = true;
+
+            // Simulate a network delay for the LLM call
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Get advice from the local data store
+            const advice = detailedAdviceData[currentCrop] || "Detailed advice is not yet available for this crop.";
+            
+            detailedAdviceElem.innerHTML = advice;
+            adviceSection.classList.remove('hidden');
+            loadingSpinner.classList.add('hidden');
+            generateAdviceBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>

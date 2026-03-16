@@ -1,0 +1,220 @@
+
+        <h3 data-i18n="irrigation">Irrigation</h3>
+        <ul id="irrigationList" class="list"></ul>
+      </div>
+      <div>
+        <h3 data-i18n="fertilizer">Fertilizer</h3>
+        <ul id="fertList" class="list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Disease -->
+  <section id="health" class="panel">
+    <h2 data-i18n="health_title">Disease diagnosis (symptom)</h2>
+    <form id="symptomForm" class="grid">
+      <label>
+        <span data-i18n="crop">Crop</span>
+        <select id="symCrop">
+          <option>Paddy</option>
+          <option>Wheat</option>
+          <option>Chickpea</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="leaf_spot">Leaf spots</span>
+        <select id="leafSpot">
+          <option value="none">None</option>
+          <option value="brown">Brown</option>
+          <option value="yellow">Yellow</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="powdery">Powdery growth</span>
+        <select id="powdery">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="wilting">Wilting</span>
+        <select id="wilting">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="insects">Insects seen</span>
+        <select id="insects">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </label>
+      <button class="primary" type="submit" data-i18n="diagnose">Diagnose</button>
+    </form>
+    <div id="diagResults" class="cards"></div>
+  </section>
+
+  <!-- Market -->
+  <section id="market" class="panel">
+    <h2 data-i18n="market_title">Market advisory</h2>
+    <div class="actions">
+      <label>
+        <span data-i18n="crop">Crop</span>
+        <select id="marketCrop">
+          <option>Paddy</option>
+          <option>Wheat</option>
+          <option>Chickpea</option>
+        </select>
+      </label>
+      <button id="marketBtn" class="primary" data-i18n="get_market">Get advice</button>
+    </div>
+    <div id="marketCard" class="card"></div>
+  </section>
+
+  <!-- Assistant -->
+  <section id="assistant" class="panel">
+    <h2 data-i18n="assistant_title">Bilingual assistant</h2>
+    <div id="chat" class="chat"></div>
+    <form id="chatForm" class="chatbox">
+      <input id="chatInput" placeholder="Ask: How much urea this week?" autocomplete="off" />
+      <button class="primary" type="submit" data-i18n="send">Send</button>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <small>&copy; 2025 Smart Crop Advisory — Offline-friendly, no login required</small>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Crop Advisory</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="appbar">
+  <h1 id="appTitle">Smart Crop Advisory</h1>
+  <div class="actions">
+    <select id="langSelect" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <button id="resetBtn">Reset</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="profile">Profile</button>
+  <button class="tab" data-tab="plan">Crop Plan</button>
+  <button class="tab" data-tab="schedule">Irrigation & Fertilizer</button>
+  <button class="tab" data-tab="health">Disease</button>
+  <button class="tab" data-tab="market">Market</button>
+  <button class="tab" data-tab="assistant">Assistant</button>
+</nav>
+
+<main>
+  <!-- Profile -->
+  <section id="profile" class="panel active">
+    <h2 data-i18n="profile_title">Farmer profile & field</h2>
+    <form id="profileForm">
+      <div class="grid">
+        <label>
+          <span data-i18n="name">Name</span>
+          <input type="text" id="name" required />
+        </label>
+        <label>
+          <span data-i18n="district">District</span>
+          <input type="text" id="district" placeholder="Raipur" required />
+        </label>
+        <label>
+          <span data-i18n="area">Field area (ha)</span>
+          <input type="number" step="0.01" id="area" required />
+        </label>
+        <label>
+          <span data-i18n="texture">Soil texture</span>
+          <select id="texture" required>
+            <option value="loam">Loam</option>
+            <option value="sandy_loam">Sandy loam</option>
+            <option value="clay_loam">Clay loam</option>
+            <option value="clay">Clay</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="ph">Soil pH</span>
+          <input type="number" step="0.1" id="ph" placeholder="6.8" required />
+        </label>
+        <label>
+          <span>N (kg/ha)</span>
+          <input type="number" id="n" placeholder="Available N" />
+        </label>
+        <label>
+          <span>P (kg/ha)</span>
+          <input type="number" id="p" placeholder="Available P" />
+        </label>
+        <label>
+          <span>K (kg/ha)</span>
+          <input type="number" id="k" placeholder="Available K" />
+        </label>
+        <label>
+          <span data-i18n="water">Water availability</span>
+          <select id="water">
+            <option value="low">Low</option>
+            <option value="med">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="irrigation">Irrigation</span>
+          <select id="irrigation">
+            <option value="rainfed">Rainfed</option>
+            <option value="canal">Canal</option>
+            <option value="borewell">Borewell</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="season">Season</span>
+          <select id="season">
+            <option value="kharif">Kharif</option>
+            <option value="rabi">Rabi</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="sowing">Sowing date</span>
+          <input type="date" id="sowing" />
+        </label>
+      </div>
+      <button type="submit" class="primary" data-i18n="save">Save</button>
+    </form>
+  </section>
+
+  <!-- Crop Plan -->
+  <section id="plan" class="panel">
+    <h2 data-i18n="plan_title">AI crop recommendation</h2>
+    <div class="actions">
+      <button id="recommendBtn" class="primary" data-i18n="get_reco">Get recommendations</button>
+    </div>
+    <div id="recoResults" class="cards"></div>
+  </section>
+
+  <!-- Schedules -->
+  <section id="schedule" class="panel">
+    <h2 data-i18n="sched_title">Irrigation & fertilizer plan</h2>
+    <div class="actions">
+      <label>
+        <span data-i18n="crop">Crop</span>
+        <select id="activeCrop">
+          <option>Paddy</option>
+          <option>Wheat</option>
+          <option>Chickpea</option>
+        </select>
+      </label>
+      <button id="genScheduleBtn" class="primary" data-i18n="gen_schedule">Generate</button>
+    </div>
+    <div class="two-col">
+      <div>

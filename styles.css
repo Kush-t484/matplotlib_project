@@ -1,0 +1,29 @@
+.root { --bg:#0b132b; --card:#1c2541; --ink:#e0eafc; --muted:#aab7cf; --accent:#00c853; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+.appbar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#11182e; position:sticky; top:0; z-index:2; }
+.appbar h1 { font-size:18px; margin:0; }
+.actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.tabs { display:flex; overflow:auto; gap:8px; padding:8px 12px; background:#121a33; position:sticky; top:56px; z-index:1; }
+.tab { background:#152041; color:var(--muted); border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+.tab.active { color:#fff; background:#20305e; border:1px solid #2f4079; }
+main { padding:16px; }
+.panel { display:none; }
+.panel.active { display:block; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:12px 0; }
+.two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+@media (max-width:800px){ .two-col { grid-template-columns:1fr; } }
+label span { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+input, select { width:100%; padding:10px; border-radius:8px; border:1px solid #2b3a67; background:#0f1833; color:#e9f2ff; }
+.primary { background: var(--accent); color:#032; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+.cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+.card { background: var(--card); border:1px solid #2b3a67; border-radius:12px; padding:12px; }
+.card h3 { margin:0 0 4px 0; }
+.list { list-style: none; padding:0; margin:0; }
+.list li { background: var(--card); border:1px solid #2b3a67; border-radius:10px; padding:10px; margin:8px 0; }
+.chat { height: 280px; overflow:auto; background:#0f1833; border:1px solid #2b3a67; border-radius:10px; padding:10px; margin-bottom:8px; }
+.msg { margin:6px 0; max-width:75%; padding:8px; border-radius:10px; }
+.msg.user { background:#143d2a; margin-left:auto; }
+.msg.bot { background:#1c2541; border:1px solid #2b3a67; }
+.chatbox { display:flex; gap:8px; }
+.foot { text-align:center; padding:16px; color:var(--muted); }
